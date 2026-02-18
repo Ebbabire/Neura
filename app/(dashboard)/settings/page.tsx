@@ -1,34 +1,36 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
-import { useAuth } from '@/context/AuthContext'
-import { apiRequest } from '@/lib/api/client'
-import { useSettingsStore } from '@/stores/settingsStore'
-import { SettingsSkeleton } from '@/components/SettingsSkeleton'
-import XeroConnectModal from '@/components/XeroConnectModal'
-import AIProviderSettings, { AIProviderConfig } from '@/components/AIProviderSettings'
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+import { apiRequest } from "@/lib/api/client";
+import { useSettingsStore } from "@/stores/settingsStore";
+import { SettingsSkeleton } from "@/components/SettingsSkeleton";
+import XeroConnectModal from "@/components/XeroConnectModal";
+import AIProviderSettings, {
+  AIProviderConfig,
+} from "@/components/AIProviderSettings";
 
 interface XeroIntegration {
-  is_connected: boolean
-  status: string
-  connected_at: string | null
-  last_synced_at: string | null
-  needs_reconnect: boolean
+  is_connected: boolean;
+  status: string;
+  connected_at: string | null;
+  last_synced_at: string | null;
+  needs_reconnect: boolean;
 }
 
 interface SettingsData {
-  email: string
-  xero_integration: XeroIntegration
-  last_sync_time: string | null
-  support_link: string | null
+  email: string;
+  xero_integration: XeroIntegration;
+  last_sync_time: string | null;
+  support_link: string | null;
 }
 
 export default function SettingsPage() {
-  const { user, signOut, isAdmin } = useAuth()
-  const router = useRouter()
-  const searchParams = useSearchParams()
+  const { user, signOut, isAdmin } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     settings,
     isLoading,
@@ -39,124 +41,133 @@ export default function SettingsPage() {
     aiLoading,
     fetchAIConfig,
     updateAIConfig,
-  } = useSettingsStore()
-  const [error, setError] = useState<string | null>(null)
-  const [showXeroModal, setShowXeroModal] = useState(false)
-  const [disconnecting, setDisconnecting] = useState(false)
-  const [orgName, setOrgName] = useState('')
-  const [savingOrgName, setSavingOrgName] = useState(false)
+  } = useSettingsStore();
+  const [error, setError] = useState<string | null>(null);
+  const [showXeroModal, setShowXeroModal] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
+  const [orgName, setOrgName] = useState("");
+  const [savingOrgName, setSavingOrgName] = useState(false);
 
   // Sync org name with settings
   useEffect(() => {
     if (settings?.organization_name) {
-      setOrgName(settings.organization_name)
+      setOrgName(settings.organization_name);
     }
-  }, [settings?.organization_name])
+  }, [settings?.organization_name]);
 
   const handleSaveOrgName = async () => {
-    if (!orgName.trim() || orgName === settings?.organization_name) return
-    setSavingOrgName(true)
-    const success = await updateOrgName(orgName.trim())
-    if (!success) setError('Failed to update organization name')
-    setSavingOrgName(false)
-  }
+    if (!orgName.trim() || orgName === settings?.organization_name) return;
+    setSavingOrgName(true);
+    const success = await updateOrgName(orgName.trim());
+    if (!success) setError("Failed to update organization name");
+    setSavingOrgName(false);
+  };
 
   useEffect(() => {
     // Check for error in URL params (from OAuth callback)
-    const urlError = searchParams.get('error')
+    const urlError = searchParams.get("error");
     if (urlError) {
-      setError(decodeURIComponent(urlError))
+      setError(decodeURIComponent(urlError));
       // Clean up URL by removing error parameter
-      const newUrl = window.location.pathname
-      router.replace(newUrl)
+      const newUrl = window.location.pathname;
+      router.replace(newUrl);
     }
-  }, [searchParams, router])
+  }, [searchParams, router]);
 
   useEffect(() => {
     if (user) {
       const loadData = async () => {
         // Fetch both settings and AI config in parallel if admin
-        const promises: Promise<any>[] = [fetchSettings()]
+        const promises: Promise<any>[] = [fetchSettings()];
 
         if (isAdmin) {
-          promises.push(fetchAIConfig())
+          promises.push(fetchAIConfig());
         }
 
         try {
-          await Promise.all(promises)
+          await Promise.all(promises);
         } catch (error) {
-          console.error('Error loading settings:', error)
+          console.error("Error loading settings:", error);
         }
-      }
+      };
 
-      loadData()
+      loadData();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, isAdmin]) // fetchSettings and fetchAIConfig are stable refs from Zustand
+  }, [user, isAdmin]); // fetchSettings and fetchAIConfig are stable refs from Zustand
 
   // Combine store error with local error
   useEffect(() => {
     if (storeError) {
-      setError(storeError)
+      setError(storeError);
     }
-  }, [storeError])
+  }, [storeError]);
 
   const handleDisconnect = async () => {
     try {
-      setDisconnecting(true)
-      setError(null)
-      await apiRequest('/integrations/xero/disconnect', {
-        method: 'POST',
-      })
+      setDisconnecting(true);
+      setError(null);
+      await apiRequest("/integrations/xero/disconnect", {
+        method: "POST",
+      });
       // Refresh settings after disconnect using store
-      await fetchSettings()
+      await fetchSettings();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to disconnect Xero')
+      setError(
+        err instanceof Error ? err.message : "Failed to disconnect Xero",
+      );
     } finally {
-      setDisconnecting(false)
+      setDisconnecting(false);
     }
-  }
+  };
 
   const handleConnect = () => {
-    setError(null)
-    setShowXeroModal(true)
-  }
+    setError(null);
+    setShowXeroModal(true);
+  };
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return null
-    const date = new Date(dateString)
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+    if (!dateString) return null;
+    const date = new Date(dateString);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dateOnly = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+    );
 
     if (dateOnly.getTime() === today.getTime()) {
       // Today - show time
-      return `Today at ${date.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      }).toLowerCase()}`
+      return `Today at ${date
+        .toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+        .toLowerCase()}`;
     } else {
       // Other date - show full date
-      return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
     }
-  }
+  };
 
   // Show skeleton if either store is loading OR AI config is loading (for admins)
   if (isLoading || (isAdmin && aiLoading)) {
-    return <SettingsSkeleton />
+    return <SettingsSkeleton />;
   }
 
   if (!user) {
-    return null // Middleware will redirect
+    return null; // Middleware will redirect
   }
 
-  const xeroIntegration = settings?.xero_integration
-  const lastSyncedAt = xeroIntegration?.last_synced_at || settings?.last_sync_time
+  const xeroIntegration = settings?.xero_integration;
+  const lastSyncedAt =
+    xeroIntegration?.last_synced_at || settings?.last_sync_time;
 
   return (
     <div className="min-h-screen bg-bg-primary">
@@ -196,17 +207,20 @@ export default function SettingsPage() {
         )}
 
         {/* Two Column Layout - Left: Settings, Right: AI Provider (admin only) */}
-        <div className={`flex flex-col gap-8 ${isAdmin ? 'md:flex-row' : ''}`}>
+        <div className={`flex flex-col gap-8 ${isAdmin ? "md:flex-row" : ""}`}>
           {/* Left Column - Main Settings */}
-          <div className={`space-y-8 ${isAdmin ? 'md:flex-1' : 'w-full'}`}>
+          <div className={`space-y-8 ${isAdmin ? "md:flex-1" : "w-full"}`}>
             {/* ORGANIZATION Section */}
             <section>
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-text-primary-900">
+              <h2 className="settings-section-header mb-4 text-text-primary-900">
                 ORGANIZATION
               </h2>
-              <div className="rounded-md border border-border-secondary dark:border-[#333] bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-card bg-bg-secondary-subtle dark:bg-bg-secondary p-5 shadow-card">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <label htmlFor="orgName" className="text-sm font-medium text-text-primary-900">
+                  <label
+                    htmlFor="orgName"
+                    className="text-sm font-medium text-text-primary-900"
+                  >
                     Organization name
                   </label>
                   <div className="flex flex-1 gap-2 md:max-w-[400px]">
@@ -219,10 +233,14 @@ export default function SettingsPage() {
                     />
                     <button
                       onClick={handleSaveOrgName}
-                      disabled={savingOrgName || !orgName.trim() || orgName === settings?.organization_name}
+                      disabled={
+                        savingOrgName ||
+                        !orgName.trim() ||
+                        orgName === settings?.organization_name
+                      }
                       className="rounded-md bg-brand-solid px-4 py-2 text-sm font-medium text-text-white hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {savingOrgName ? '...' : 'Save'}
+                      {savingOrgName ? "..." : "Save"}
                     </button>
                   </div>
                 </div>
@@ -231,24 +249,37 @@ export default function SettingsPage() {
 
             {/* ACCOUNT Section */}
             <section>
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-text-primary-900">
+              <h2 className="settings-section-header mb-4 text-text-primary-900">
                 ACCOUNT
               </h2>
-              <div className="rounded-md border border-border-secondary dark:border-[#333] bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-card bg-bg-secondary-subtle dark:bg-bg-secondary p-5 shadow-card">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <label htmlFor="email" className="text-sm font-medium text-text-primary-900">
+                  <label
+                    htmlFor="email"
+                    className="text-sm font-medium text-text-primary-900"
+                  >
                     Email
                   </label>
                   <div className="relative flex-1 md:max-w-[400px]">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2">
-                      <svg className="h-4 w-4 text-text-quaternary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      <svg
+                        className="h-4 w-4 text-text-quaternary-500"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                        />
                       </svg>
                     </div>
                     <input
                       id="email"
                       type="email"
-                      value={settings?.email || user.email || ''}
+                      value={settings?.email || user.email || ""}
                       readOnly
                       className="w-full rounded-md border border-border-secondary dark:border-[#333] bg-bg-primary pl-9 pr-3 py-2 text-sm text-text-primary-900"
                     />
@@ -259,10 +290,10 @@ export default function SettingsPage() {
 
             {/* 5.3 INTEGRATION Section */}
             <section>
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-text-primary-900">
+              <h2 className="settings-section-header mb-4 text-text-primary-900">
                 INTEGRATION
               </h2>
-              <div className="rounded-md border border-border-secondary dark:border-[#333] bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-card bg-bg-secondary-subtle dark:bg-bg-secondary p-5 shadow-card">
                 {/* Top Section: Xero Logo, Status, and Actions */}
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div className="flex items-center gap-3">
@@ -274,10 +305,14 @@ export default function SettingsPage() {
                       <>
                         <div className="flex items-center gap-1.5 rounded-full border border-border-secondary dark:border-[#333] bg-bg-secondary-subtle dark:bg-bg-secondary-subtle px-2 py-0.5">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#079455]"></span>
-                          <span className="text-xs text-text-primary-900">Connected</span>
+                          <span className="text-xs text-text-primary-900">
+                            Connected
+                          </span>
                         </div>
                         {xeroIntegration.xero_org_name && (
-                          <span className="text-sm text-text-secondary-700">{xeroIntegration.xero_org_name}</span>
+                          <span className="text-sm text-text-secondary-700">
+                            {xeroIntegration.xero_org_name}
+                          </span>
                         )}
                       </>
                     )}
@@ -319,7 +354,7 @@ export default function SettingsPage() {
                               />
                             </svg>
                           )}
-                          {disconnecting ? 'Disconnecting...' : 'Disconnect'}
+                          {disconnecting ? "Disconnecting..." : "Disconnect"}
                         </button>
                       </>
                     ) : (
@@ -338,7 +373,9 @@ export default function SettingsPage() {
                   <>
                     <div className="my-4 border-t border-border-secondary"></div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-text-quaternary-500">Last synced</span>
+                      <span className="text-sm text-text-quaternary-500">
+                        Last synced
+                      </span>
                       <span className="text-sm font-medium text-text-brand-tertiary-600">
                         {formatDate(lastSyncedAt)}
                       </span>
@@ -350,14 +387,18 @@ export default function SettingsPage() {
 
             {/* 5.6 SUPPORT Section */}
             <section>
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-text-primary-900">
-                SUPPORT
+<h2 className="settings-section-header mb-4 text-text-primary-900">
+              SUPPORT
               </h2>
-              <div className="rounded-md border border-border-secondary dark:border-[#333] bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-card bg-bg-secondary-subtle dark:bg-bg-secondary p-5 shadow-card">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <span className="text-sm font-medium text-text-primary-900">Help & support</span>
+                  <span className="text-sm font-medium text-text-primary-900">
+                    Help & support
+                  </span>
                   <a
-                    href={settings?.support_link || 'mailto:support@getneura.co'}
+                    href={
+                      settings?.support_link || "mailto:support@getneura.co"
+                    }
                     className="flex items-center gap-2 text-sm font-medium text-text-brand-tertiary-600 hover:underline cursor-pointer md:ml-auto"
                   >
                     <svg
@@ -408,7 +449,7 @@ export default function SettingsPage() {
           {/* Right Column - AI Provider (Admin Only) */}
           {isAdmin && (
             <div className="md:w-[400px] md:shrink-0 md:sticky md:top-6 md:self-start">
-              <h2 className="mb-4 text-xs font-semibold uppercase tracking-wide text-text-primary-900">
+              <h2 className="settings-section-header mb-4 text-text-primary-900">
                 AI PROVIDER
               </h2>
               <AIProviderSettings
@@ -420,9 +461,9 @@ export default function SettingsPage() {
           )}
         </div>
 
-        {/* Bottom Status Bar / Footer */}
+        {/* Bottom Status Bar / Footer - matches Overview (inline, no card) */}
         {xeroIntegration?.is_connected && (
-          <div className="mt-12 flex items-center justify-center gap-2 text-sm rounded-md border border-border-secondary dark:border-[#333] bg-bg-secondary-subtle dark:bg-bg-secondary px-4 py-3">
+          <div className="mt-12 flex items-center justify-center gap-2 text-sm text-text-quaternary-500">
             <span className="h-1.5 w-1.5 rounded-full bg-[#079455]"></span>
             <span className="text-[#079455]">Connected to Xero</span>
             <span className="text-[#079455]">•</span>
@@ -430,7 +471,9 @@ export default function SettingsPage() {
             {lastSyncedAt && (
               <>
                 <span className="text-[#079455]">•</span>
-                <span className="text-text-quaternary-500">Synced {formatDate(lastSyncedAt)}</span>
+                <span className="text-text-quaternary-500">
+                  Synced {formatDate(lastSyncedAt)}
+                </span>
               </>
             )}
           </div>
@@ -443,5 +486,5 @@ export default function SettingsPage() {
         onClose={() => setShowXeroModal(false)}
       />
     </div>
-  )
+  );
 }

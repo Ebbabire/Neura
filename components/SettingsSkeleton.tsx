@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { Skeleton } from './Skeleton'
+import { Skeleton } from "./Skeleton";
 
 export function SettingsSkeleton() {
   return (
@@ -17,7 +17,7 @@ export function SettingsSkeleton() {
             {/* Organization Section Skeleton */}
             <section>
               <Skeleton className="mb-4 h-3.5 w-32 rounded" />
-              <div className="rounded-md border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-5">
                 <div className="flex items-center justify-between gap-4">
                   <Skeleton className="h-4 w-40 rounded" />
                   <div className="flex gap-2">
@@ -31,7 +31,7 @@ export function SettingsSkeleton() {
             {/* Account Section Skeleton */}
             <section>
               <Skeleton className="mb-4 h-3.5 w-32 rounded" />
-              <div className="rounded-md border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-5">
                 <div className="flex items-center justify-between gap-4">
                   <Skeleton className="h-4 w-24 rounded" />
                   <Skeleton className="h-10 w-64 rounded-md" />
@@ -42,7 +42,7 @@ export function SettingsSkeleton() {
             {/* Integration Section Skeleton */}
             <section>
               <Skeleton className="mb-4 h-3.5 w-40 rounded" />
-              <div className="rounded-md border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <Skeleton className="h-8 w-8 rounded-full" />
@@ -56,7 +56,7 @@ export function SettingsSkeleton() {
             {/* Support Section Skeleton */}
             <section>
               <Skeleton className="mb-4 h-3.5 w-32 rounded" />
-              <div className="rounded-md border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+              <div className="rounded-xl border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-5">
                 <div className="flex items-center justify-between gap-4">
                   <Skeleton className="h-4 w-32 rounded" />
                   <Skeleton className="h-4 w-24 rounded" />
@@ -71,7 +71,7 @@ export function SettingsSkeleton() {
           {/* Right Column - AI Provider Skeleton */}
           <div className="md:w-[400px] md:shrink-0">
             <Skeleton className="mb-4 h-3.5 w-32 rounded" />
-            <div className="rounded-md border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-4 space-y-4">
+            <div className="rounded-xl border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-5 space-y-4">
               {/* Provider Skeleton */}
               <div className="space-y-1.5">
                 <Skeleton className="h-3 w-16 rounded" />
@@ -100,5 +100,5 @@ export function SettingsSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }

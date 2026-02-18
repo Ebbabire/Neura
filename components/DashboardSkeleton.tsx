@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { Skeleton } from './Skeleton'
+import { Skeleton } from "./Skeleton";
 
 export function DashboardSkeleton() {
   return (
@@ -16,8 +16,8 @@ export function DashboardSkeleton() {
         </div>
 
         <div className="space-y-8">
-          {/* Business Health Score Card Skeleton */}
-          <div className="rounded-md border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-6">
+          {/* Business Health Score Card Skeleton - matches HealthScoreCard radius */}
+          <div className="rounded-tl-2xl rounded-bl-2xl rounded-tr-xl rounded-br-xl border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-6">
             <div className="mb-4 flex items-center justify-between">
               <Skeleton className="h-3.5 w-48 rounded" />
               <Skeleton className="h-3.5 w-24 rounded" />
@@ -29,7 +29,7 @@ export function DashboardSkeleton() {
             </div>
             <Skeleton className="mb-2 h-4 w-full rounded" />
             <Skeleton className="mb-6 h-4 w-3/4 rounded" />
-            
+
             {/* Score Breakdown Skeleton */}
             <div className="mb-4 grid grid-cols-3 gap-4 border-t border-border-secondary pt-4">
               <div>
@@ -57,7 +57,10 @@ export function DashboardSkeleton() {
             <Skeleton className="mb-4 h-3.5 w-56 rounded" />
             <div className="space-y-4">
               {[1, 2].map((i) => (
-                <div key={i} className="rounded-md border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-4">
+                <div
+                  key={i}
+                  className="rounded-tl-2xl rounded-bl-2xl rounded-tr-lg rounded-br-lg border border-border-secondary bg-bg-secondary-subtle dark:bg-bg-secondary p-4"
+                >
                   <div className="mb-3 flex items-center gap-2">
                     <Skeleton className="h-5 w-16 rounded-full" />
                     <Skeleton className="h-5 w-24 rounded-full" />
@@ -72,5 +75,5 @@ export function DashboardSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
